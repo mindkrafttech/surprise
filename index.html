@@ -790,13 +790,70 @@
             }
         }
 
-        @media (max-width:600px) {
+        .old-name .old-name-break {
+            display: none;
+        }
+
+        /* Mobile-First Text Break Prevention & Responsive Optimization */
+        .w1-3d, .w2-3d, .w1, .w2, .eyebrow, .cta-btn, .replay-btn, #load-title, .node-label {
+            white-space: nowrap;
+        }
+
+        @media (max-width:768px) {
+            .brand-center-3d {
+                top: 32%;
+                width: 95%;
+            }
+
+            .brand-center-3d .w1-3d {
+                font-size: clamp(20px, 6.8vw, 44px);
+                letter-spacing: .14em;
+            }
+
+            .brand-center-3d .w2-3d {
+                font-size: clamp(9px, 3.2vw, 13px);
+                letter-spacing: .3em;
+                margin-top: 4px;
+            }
+
+            .old-name {
+                font-size: clamp(22px, 7vw, 44px) !important;
+                letter-spacing: .12em !important;
+                white-space: normal !important;
+                text-align: center;
+                line-height: 1.25;
+            }
+
+            .old-name .old-name-break {
+                display: inline;
+            }
+
+            .founder-card {
+                width: 94%;
+                padding: 12px 14px;
+                margin-top: 8px;
+            }
+
+            .founder-quote-line {
+                font-size: clamp(11px, 3.1vw, 13px);
+                line-height: 1.5;
+            }
+
+            .meaning-word {
+                font-size: clamp(24px, 7vw, 48px) !important;
+            }
+
+            .scene {
+                padding: 0 14px;
+            }
+
             #node-panel {
-                left: 5vw;
-                right: 5vw;
+                left: 4vw;
+                right: 4vw;
                 width: auto;
                 top: auto;
-                bottom: 6vh;
+                bottom: 5vh;
+                padding: 16px 18px;
                 transform: translateY(20px);
             }
 
@@ -836,7 +893,7 @@
 
     <!-- SCENE 2 : OLD IDENTITY -->
     <section class="scene" id="scene2">
-        <div class="old-name" id="oldname">MIND KRAFT TECHNOLOGIES</div>
+        <div class="old-name" id="oldname">MIND KRAFT<span class="old-name-break"><br></span>TECHNOLOGIES</div>
         <p class="line dim" data-l="2a" style="margin-top:34px;">Every journey begins with an idea.</p>
         <p class="line dim" data-l="2b">But ideas evolve.</p>
     </section>
@@ -901,14 +958,20 @@
     </section>
 
     <!-- SCENE 8 : UNIVERSE -->
-    <section class="scene" id="scene8" style="justify-content:flex-end; padding-bottom:6vh;">
+    <section class="scene" id="scene8" style="justify-content:flex-end; padding-bottom:3vh;">
         <div class="brand-center-3d show" id="centerBrandMark">
             <div class="w1-3d" data-text="VYOMANTRA">VYOMANTRA</div>
             <div class="w2-3d">TECHNOLOGIES</div>
         </div>
         <p class="eyebrow show" style="position:relative; z-index:10;">The Vyomantra Universe</p>
         <p class="line show dim" style="margin-bottom:0; position:relative; z-index:10;">Move your cursor. Explore what we build.</p>
-        <button class="cta-btn" id="toFinalBtn" style="margin-top:25px; position:relative; z-index:10;">Reveal the Vision</button>
+        <div class="founder-card show" id="founderCardScene8" style="margin-top: 12px; position: relative; z-index: 10;">
+            <p class="founder-quote-line">"We started with a passion to engineer digital experiences without boundaries.</p>
+            <p class="founder-quote-line">Today, Vyomantra represents our evolution into intelligence, scale, and continuous innovation.</p>
+            <p class="founder-quote-line">Welcome to our next chapter — together, we imagine beyond and build beyond."</p>
+            <p class="founders" style="margin-top: 8px; font-size: clamp(11px, 1.1vw, 13px); opacity: 0.95; white-space: nowrap;">Founded by <b>Sachin S B</b> &amp; <b>Santhosh Kumar S</b></p>
+        </div>
+        <button class="cta-btn show" id="toFinalBtn" style="margin-top:16px; position:relative; z-index:10;">Reveal the Vision</button>
     </section>
     <div id="node-panel">
         <button class="close" id="closePanelBtn" aria-label="Close">&times;</button>
@@ -988,7 +1051,8 @@
             }
 
             /* ============ APP STATE ============ */
-            const state = { stage: 0, particlesReady: false };
+            const state = { stage: 0, token: 0, particlesReady: false };
+            function nextToken() { return ++state.token; }
 
             /* ============ MP3 AUDIO ENGINE ============
                Uses attached cinematic audio file: the_mountain-cinematic-trailer-155566.mp3 */
@@ -1615,6 +1679,7 @@
             }
 
             async function runScene1() {
+                const t = nextToken();
                 state.stage = 1;
                 activateScene('scene1');
                 field.setTargetsFromPoints(sampleTextPoints('·', { fontSize: 40 }), { scale: 2 });
@@ -1622,14 +1687,15 @@
                 setCameraBase(0, 0, 26, 0, 0, -10);
                 revealLines($('scene1'), 1200);
                 await wait(5200);
-                if (state.stage !== 1) return;
+                if (t !== state.token) return;
                 document.querySelectorAll('#scene1 .line').forEach(l => l.classList.remove('show'));
                 await wait(900);
-                if (state.stage !== 1) return;
+                if (t !== state.token) return;
                 runScene2();
             }
 
             async function runScene2() {
+                const t = nextToken();
                 state.stage = 2;
                 activateScene('scene2');
                 const nameEl = $('oldname');
@@ -1638,32 +1704,33 @@
                 if (monolithGroup) monolithGroup.visible = false;
                 dollyCamera({ z: 20 }, 2600);
                 await wait(2200);
-                if (state.stage !== 2) return;
+                if (t !== state.token) return;
                 revealLines($('scene2'), 900);
                 await wait(2600);
-                if (state.stage !== 2) return;
+                if (t !== state.token) return;
                 // scanning wave sweeps across the name just before it fractures
                 nameEl.classList.add('scan');
                 camShake = 0.06;
                 await wait(650);
-                if (state.stage !== 2) return;
+                if (t !== state.token) return;
                 nameEl.classList.remove('scan');
                 // dissolve
                 nameEl.classList.add('dissolve');
                 field.setTargetsFromPoints(sampleTextPoints('MIND KRAFT'), { scale: 16, offsetZ: -8 });
                 field.mode = 'hold';
                 await wait(1500);
-                if (state.stage !== 2) return;
+                if (t !== state.token) return;
                 field.scatterTargets(4, 26, -8);
                 field.mode = 'vortex';
                 dollyCamera({ z: 16, lz: -14 }, 2400);
                 await wait(2800);
-                if (state.stage !== 2) return;
+                if (t !== state.token) return;
                 document.querySelectorAll('#scene2 .line, #scene2 .old-name').forEach(l => { l.classList.remove('show'); l.classList.remove('dissolve'); });
                 runScene3();
             }
 
             async function onEnterFuture() {
+                const t = nextToken();
                 state.stage = 8;
                 const btn = $('enterFutureBtn');
                 btn.removeEventListener('click', onEnterFuture);
@@ -1675,10 +1742,10 @@
                 camShake = 0.35;
                 sound.riserWhoosh(2.3, 0.4);
                 await dollyCamera({ z: 2, lz: -60 }, 1500);
-                if (state.stage !== 8) return;
+                if (t !== state.token) return;
                 camShake = 0.5;
                 await wait(300);
-                if (state.stage !== 8) return;
+                if (t !== state.token) return;
                 if (portalGroup) portalGroup.visible = false;
                 setCameraBase(0, 0, 26, 0, 0, -10);
                 camShake = 0;
@@ -1686,6 +1753,7 @@
             }
 
             async function runScene3() {
+                const t = nextToken();
                 state.stage = 3;
                 activateScene('scene3');
                 if (portalGroup) {
@@ -1696,10 +1764,10 @@
                 field.mode = 'vortex';
                 dollyCamera({ x: 0, y: 0, z: 14, lz: -30 }, 2000);
                 await wait(600);
-                if (state.stage !== 3) return;
+                if (t !== state.token) return;
                 document.querySelector('#scene3 .eyebrow').classList.add('show');
                 await wait(500);
-                if (state.stage !== 3) return;
+                if (t !== state.token) return;
                 const btn = $('enterFutureBtn');
                 btn.disabled = false;
                 btn.removeEventListener('click', onEnterFuture); // remove stale listener if any
@@ -1890,11 +1958,13 @@
             $('continueBtn').addEventListener('click', () => { sound.click(); runScene8(); });
 
             /* Scene 8 — the Vyomantra Universe: each world is a distinct, unique visual object */
+            const nodeXMult = isMobile ? 0.48 : 1.0;
+            const nodeYMult = isMobile ? 0.65 : 1.0;
             const NODES = [
-                { key: 'web', label: 'WEB', title: 'Web — Digital Experiences', desc: 'Interfaces and platforms engineered to feel inevitable — fast, considered, built to scale with the ambition behind them.', pos: new THREE.Vector3(-10.5, 4.2, -6) },
-                { key: 'ai', label: 'AI', title: 'AI — Intelligent Systems', desc: 'Systems that reason, adapt, and learn — turning raw data into decisions worth trusting.', pos: new THREE.Vector3(10.5, 4.0, -9) },
-                { key: 'software', label: 'SOFTWARE', title: 'Software — Scalable Solutions', desc: 'Architecture built for the next order of magnitude, not just the next release.', pos: new THREE.Vector3(-9.5, -4.5, -12) },
-                { key: 'innovation', label: 'INNOVATION', title: 'Innovation — Ideas Without Limits', desc: 'The discipline of asking a better question — and the courage to build the answer.', pos: new THREE.Vector3(9.5, -4.2, -5) },
+                { key: 'web', label: 'WEB', title: 'Web — Digital Experiences', desc: 'Interfaces and platforms engineered to feel inevitable — fast, considered, built to scale with the ambition behind them.', pos: new THREE.Vector3(-11 * nodeXMult, 5.2 * nodeYMult, -6) },
+                { key: 'ai', label: 'AI', title: 'AI — Intelligent Systems', desc: 'Systems that reason, adapt, and learn — turning raw data into decisions worth trusting.', pos: new THREE.Vector3(11 * nodeXMult, 5.2 * nodeYMult, -9) },
+                { key: 'software', label: 'SOFTWARE', title: 'Software — Scalable Solutions', desc: 'Architecture built for the next order of magnitude, not just the next release.', pos: new THREE.Vector3(-12 * nodeXMult, -0.5 * nodeYMult, -10) },
+                { key: 'innovation', label: 'INNOVATION', title: 'Innovation — Ideas Without Limits', desc: 'The discipline of asking a better question — and the courage to build the answer.', pos: new THREE.Vector3(12 * nodeXMult, -0.5 * nodeYMult, -5) },
             ];
             let nodeMeshes = [], nodeLabels = [], nodeVisuals = [], hoveredNode = null, focusedNode = null;
             const raycaster = new THREE.Raycaster();
@@ -2062,18 +2132,21 @@
                 focusedNode = null;
                 nodeLabels.forEach(l => l.el.classList.remove('faded'));
                 nodeVisuals.forEach(v => v.mats.forEach(m => { const from = m.opacity; tween(500, p => { m.opacity = lerp(from, 0.9, p); }); }));
-                dollyCamera({ x: 0, y: 0, z: 16, lx: 0, ly: 0, lz: -9 }, 900);
+                const targetZ = isMobile ? 25 : 16;
+                dollyCamera({ x: 0, y: 0, z: targetZ, lx: 0, ly: 0, lz: -9 }, 900);
             }
             $('closePanelBtn').addEventListener('click', () => { sound.click(); closePanel(); });
 
             async function runScene8() {
+                const t = nextToken();
                 state.stage = 8;
                 activateScene('scene8');
                 buildNodes();
                 showNodes(true);
                 field.mode = 'nebula';
                 field.scatterTargets(16, 34, -14);
-                dollyCamera({ z: 16, lz: -9 }, 2200);
+                const targetZ = isMobile ? 25 : 16;
+                dollyCamera({ z: targetZ, lz: -9 }, 2200);
                 parallaxStrength = 0.8;
             }
 
@@ -2108,6 +2181,7 @@
             }
 
             $('replayBtn').addEventListener('click', () => {
+                nextToken();
                 state.stage = 1;
                 sound.click();
                 document.querySelectorAll('.scene').forEach(s => {
