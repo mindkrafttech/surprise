@@ -344,49 +344,10 @@
             letter-spacing: .14em;
             font-size: clamp(38px, 9.5vw, 140px);
             line-height: 1;
-            color: var(--white);
-            background: linear-gradient(120deg, #ffffff 8%, var(--cyan) 42%, var(--purple) 72%, #ffffff 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 46px rgba(155, 77, 255, .55)) drop-shadow(0 6px 30px rgba(0, 0, 0, .8));
+            color: #ffffff;
             opacity: 0;
             transform: scale(.85);
             transition: opacity 1.6s cubic-bezier(.16, 1, .3, 1), transform 1.6s cubic-bezier(.16, 1, .3, 1);
-        }
-
-        .wordmark .w1::after {
-            content: attr(data-text);
-            position: absolute;
-            inset: 0;
-            z-index: 1;
-            background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .9) 48%, transparent 66%);
-            background-size: 220% 100%;
-            background-position: 150% 0;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .wordmark.show .w1::after {
-            opacity: 1;
-            animation: sweepLight 2.6s ease-in-out .9s 1;
-        }
-
-        @keyframes sweepLight {
-            0% {
-                background-position: 150% 0;
-            }
-
-            60% {
-                background-position: -60% 0;
-            }
-
-            100% {
-                background-position: -60% 0;
-            }
         }
 
         .wordmark .w2 {
@@ -394,9 +355,8 @@
             font-weight: 700;
             letter-spacing: .6em;
             font-size: clamp(12px, 2vw, 22px);
-            color: var(--cyan);
+            color: #ffffff;
             text-transform: uppercase;
-            text-shadow: 0 0 22px rgba(53, 231, 255, .8), 0 2px 10px rgba(0, 0, 0, .9);
             opacity: 0;
             transform: translateY(10px);
             transition: opacity 1.4s ease .3s, transform 1.4s ease .3s;
@@ -428,17 +388,15 @@
             opacity: 1;
         }
 
-        /* Scene 8 — Centered 3D Brand Title with crisp readability & sharp 3D depth */
+        /* Scene 8 — Centered Plain White Brand Title (No 3D/Glow/Gradient Effects) */
         .brand-center-3d {
             position: absolute;
             top: 40%;
             left: 50%;
-            transform: translate(-50%, -50%) perspective(1000px);
+            transform: translate(-50%, -50%);
             text-align: center;
             pointer-events: none;
             z-index: 5;
-            transition: transform 0.15s ease-out;
-            will-change: transform;
         }
 
         .brand-center-3d .w1-3d {
@@ -449,14 +407,6 @@
             line-height: 1.1;
             text-transform: uppercase;
             color: #ffffff;
-            background: linear-gradient(135deg, #ffffff 10%, #35e7ff 45%, #a855f7 90%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 
-                0 4px 18px rgba(0, 0, 0, 0.95),
-                0 0 25px rgba(53, 231, 255, 0.4);
-            animation: floatGlow3D 5s ease-in-out infinite alternate;
         }
 
         .brand-center-3d .w2-3d {
@@ -464,24 +414,10 @@
             font-weight: 700;
             letter-spacing: .55em;
             font-size: clamp(11px, 1.6vw, 20px);
-            color: var(--cyan);
+            color: #ffffff;
             text-transform: uppercase;
             margin-top: 8px;
-            text-shadow: 
-                0 3px 12px rgba(0, 0, 0, 0.95),
-                0 0 15px rgba(53, 231, 255, 0.6);
-        }
-
-        @keyframes floatGlow3D {
-            0% {
-                transform: translateY(0px) rotateX(0deg) rotateY(0deg) scale(1);
-            }
-            50% {
-                transform: translateY(-8px) rotateX(3deg) rotateY(-2deg) scale(1.02);
-            }
-            100% {
-                transform: translateY(0px) rotateX(0deg) rotateY(0deg) scale(1);
-            }
+            opacity: 0.9;
         }
 
         /* Founders' 3-Line Message Styling */
@@ -1054,144 +990,34 @@
             /* ============ APP STATE ============ */
             const state = { stage: 0, particlesReady: false };
 
-            /* ============ CINEMATIC AUDIO ENGINE ============
-               Fully original, procedurally synthesized score — no external audio files, no licensing
-               concerns, nothing to fail to load. Silent until the user clicks "Begin" (their first
-               interaction), per autoplay policy and the brief's own "no autoplay" requirement. */
+            /* ============ MP3 AUDIO ENGINE ============
+               Uses attached cinematic audio file: the_mountain-cinematic-trailer-155566.mp3 */
             class SoundEngine {
-                constructor() { this.ctx = null; this.master = null; this.pad = null; this.padFilter = null; this.ambientStarted = false; this.muted = false; this.baseVol = 0.55; }
-                init() {
-                    if (this.ctx) return;
-                    try {
-                        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-                        this.master = this.ctx.createGain();
-                        this.master.gain.value = this.baseVol;
-                        this.master.connect(this.ctx.destination);
-                    } catch (e) { this.ctx = null; }
+                constructor() {
+                    this.audio = new Audio('the_mountain-cinematic-trailer-155566.mp3');
+                    this.audio.loop = true;
+                    this.audio.volume = 0.7;
+                    this.muted = false;
                 }
                 async unlock() {
-                    this.init();
-                    if (!this.ctx) return;
-                    try { if (this.ctx.state === 'suspended') await this.ctx.resume(); } catch (e) { }
-                    this.startAmbient();
-                }
-                startAmbient() {
-                    if (!this.ctx || this.ambientStarted) return;
-                    this.ambientStarted = true;
-                    const t = this.ctx.currentTime;
-                    const padGain = this.ctx.createGain(); padGain.gain.value = 0;
-                    const filter = this.ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 480;
-                    filter.connect(padGain); padGain.connect(this.master);
-                    [55, 82.5, 110].forEach((f, i) => {
-                        const osc = this.ctx.createOscillator();
-                        osc.type = i === 1 ? 'triangle' : 'sine';
-                        osc.frequency.value = f;
-                        osc.detune.value = (Math.random() - 0.5) * 8;
-                        osc.connect(filter); osc.start();
-                    });
-                    const lfo = this.ctx.createOscillator(); lfo.frequency.value = 0.05;
-                    const lfoGain = this.ctx.createGain(); lfoGain.gain.value = 160;
-                    lfo.connect(lfoGain); lfoGain.connect(filter.frequency); lfo.start();
-                    padGain.gain.setValueAtTime(0, t);
-                    padGain.gain.linearRampToValueAtTime(0.13, t + 3.5);
-                    this.pad = padGain; this.padFilter = filter;
-                }
-                setTension(amount) { // 0..1 — brightens & raises the ambient bed during the buildup
-                    if (!this.ctx || !this.padFilter) return;
-                    const t = this.ctx.currentTime;
-                    this.padFilter.frequency.setTargetAtTime(480 + amount * 2400, t, 0.15);
-                    this.pad.gain.setTargetAtTime(0.13 + amount * 0.22, t, 0.15);
-                }
-                duck(dur = 0.4) { // hard cut toward silence — for the "total silence" beat before the reveal
-                    if (!this.ctx || !this.pad) return;
-                    const t = this.ctx.currentTime;
-                    this.pad.gain.cancelScheduledValues(t);
-                    this.pad.gain.setTargetAtTime(0.015, t, dur * 0.3);
-                }
-                swell(target = 0.16, dur = 1.5) {
-                    if (!this.ctx || !this.pad) return;
-                    const t = this.ctx.currentTime;
-                    this.pad.gain.cancelScheduledValues(t);
-                    this.pad.gain.setTargetAtTime(target, t, dur * 0.35);
-                }
-                pulse(freqStart = 140, freqEnd = 40, dur = 0.35, vol = 0.5) {
-                    if (!this.ctx) return;
-                    const t = this.ctx.currentTime;
-                    const osc = this.ctx.createOscillator(); osc.type = 'sine';
-                    const g = this.ctx.createGain(); g.gain.value = 0;
-                    osc.connect(g); g.connect(this.master);
-                    osc.frequency.setValueAtTime(freqStart, t);
-                    osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t + dur);
-                    g.gain.linearRampToValueAtTime(vol, t + 0.02);
-                    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.15);
-                    osc.start(t); osc.stop(t + dur + 0.2);
-                }
-                noiseBurst(dur = 0.4, vol = 0.3, hp = 800, lp = 6000) {
-                    if (!this.ctx) return;
-                    const bufferSize = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
-                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                    const data = buffer.getChannelData(0);
-                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-                    const src = this.ctx.createBufferSource(); src.buffer = buffer;
-                    const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.6;
-                    const g = this.ctx.createGain(); g.gain.value = 0;
-                    src.connect(bp); bp.connect(g); g.connect(this.master);
-                    const t = this.ctx.currentTime;
-                    bp.frequency.setValueAtTime(hp, t);
-                    bp.frequency.exponentialRampToValueAtTime(lp, t + dur);
-                    g.gain.linearRampToValueAtTime(vol, t + dur * 0.3);
-                    g.gain.linearRampToValueAtTime(0, t + dur);
-                    src.start(t); src.stop(t + dur + 0.05);
-                }
-                riserWhoosh(dur = 2.2, vol = 0.35) {
-                    this.noiseBurst(dur, vol, 300, 5000);
-                    if (!this.ctx) return;
-                    const t = this.ctx.currentTime;
-                    const osc = this.ctx.createOscillator(); osc.type = 'sawtooth';
-                    const filter = this.ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 800;
-                    const g = this.ctx.createGain(); g.gain.value = 0;
-                    osc.connect(filter); filter.connect(g); g.connect(this.master);
-                    osc.frequency.setValueAtTime(80, t);
-                    osc.frequency.exponentialRampToValueAtTime(900, t + dur);
-                    g.gain.linearRampToValueAtTime(vol * 0.5, t + dur * 0.6);
-                    g.gain.linearRampToValueAtTime(0, t + dur);
-                    osc.start(t); osc.stop(t + dur + 0.1);
-                }
-                impactHit() { // the legendary reveal hit
-                    this.pulse(170, 34, 0.9, 0.9);
-                    this.noiseBurst(0.5, 0.5, 1500, 7000);
-                    setTimeout(() => this.pulse(90, 30, 0.6, 0.5), 60);
-                }
-                shimmer(dur = 2.4) {
-                    if (!this.ctx) return;
-                    const t = this.ctx.currentTime;
-                    for (let i = 0; i < 5; i++) {
-                        const osc = this.ctx.createOscillator(); osc.type = 'sine';
-                        osc.frequency.value = 1200 + Math.random() * 1800;
-                        const g = this.ctx.createGain(); g.gain.value = 0;
-                        osc.connect(g); g.connect(this.master);
-                        const start = t + Math.random() * dur;
-                        g.gain.setValueAtTime(0, start);
-                        g.gain.linearRampToValueAtTime(0.02 + Math.random() * 0.02, start + 0.05);
-                        g.gain.exponentialRampToValueAtTime(0.0001, start + 0.6);
-                        osc.start(start); osc.stop(start + 0.7);
-                    }
-                }
-                click() {
-                    if (!this.ctx) return;
-                    const t = this.ctx.currentTime;
-                    const osc = this.ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = 660;
-                    const g = this.ctx.createGain(); g.gain.value = 0;
-                    osc.connect(g); g.connect(this.master);
-                    g.gain.linearRampToValueAtTime(0.14, t + 0.01);
-                    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
-                    osc.start(t); osc.stop(t + 0.2);
+                    try {
+                        await this.audio.play();
+                    } catch (e) { }
                 }
                 toggleMute() {
                     this.muted = !this.muted;
-                    if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : this.baseVol, this.ctx.currentTime, 0.05);
+                    this.audio.muted = this.muted;
                     return this.muted;
                 }
+                setTension() { }
+                duck() { }
+                swell() { }
+                pulse() { }
+                noiseBurst() { }
+                riserWhoosh() { }
+                impactHit() { }
+                shimmer() { }
+                click() { }
             }
             const sound = new SoundEngine();
 
